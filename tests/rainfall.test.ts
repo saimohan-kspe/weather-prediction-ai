@@ -1,0 +1,8 @@
+import {describe,it,expect} from 'vitest';
+import {textbookAnalysis,fitHistory,aggregateHours,textbook,solve,type RainRow} from '@/lib/rainfall';
+describe('Project 18 mathematics',()=>{
+ it('reproduces hand-computed textbook values',()=>{const r=textbookAnalysis({humidity:75,drop:4});expect(r.rain).toBeCloseTo(29.5,5);expect(r.loss).toBeCloseTo(.8);expect(r.r2).toBeCloseTo(.996,3);expect(r.dot).toBe(42);expect(r.cos).toBeCloseTo(.9417,4);expect(r.pca.eigenvalues[0]).toBeCloseTo(7.6623,4);expect(r.bayes).toBeCloseTo(.8876,4);expect(r.logistic).toBeCloseTo(.773,3);expect(r.neuron).toBeCloseTo(.909,3);expect(r.initialGradient).toEqual([-43.2,-328.4,-185.2]);expect(r.gd.w[0]).toBeCloseTo(-20,2);});
+ it('aggregates complete consecutive days; computes signed drop rather than pressure',()=>{const days=[1000,997,1002];const time=days.flatMap((_,d)=>Array.from({length:24},(_,h)=>'2025-01-0'+(d+1)+'T'+String(h).padStart(2,'0')+':00'));const rows=aggregateHours({time,relative_humidity_2m:time.map(()=>60),pressure_msl:days.flatMap(p=>Array(24).fill(p)),rain:time.map(()=>.5)});expect(rows[0]).toEqual({date:'2025-01-02',humidity:60,drop:3,rain:12});expect(rows[1].drop).toBe(-5)});
+ it('keeps held-out observations out of fitting',()=>{const rows:RainRow[]=Array.from({length:100},(_,i)=>({date:String(i),humidity:20+(i*13)%75,drop:(i*7)%11-5,rain:5+(i*11)%40}));const a=fitHistory(rows);const b=fitHistory(rows.map((r,i)=>i>=80?{...r,rain:r.rain+500}:r));expect(a.weights).toEqual(b.weights);expect(a.train).toBe(80);expect(a.test).toBe(20);expect(a.metrics.rmse).not.toEqual(b.metrics.rmse);expect(a.predict({humidity:75,drop:4}).rain).toBeGreaterThanOrEqual(0);});
+ it('rejects singular matrices',()=>expect(()=>solve([[1,1],[1,1]],[2,2])).toThrow());
+})

@@ -1,0 +1,6 @@
+import {describe,it,expect,vi,afterEach} from 'vitest';
+import {NextRequest} from 'next/server';
+import {GET as weather} from '@/app/api/weather/route';
+import {GET as search} from '@/app/api/search/route';
+afterEach(()=>vi.unstubAllGlobals());
+describe('server routes',()=>{it('rejects missing and invalid coordinates before upstream fetch',async()=>{const fetch=vi.fn();vi.stubGlobal('fetch',fetch);expect((await weather(new NextRequest('http://localhost/api/weather'))).status).toBe(400);expect((await weather(new NextRequest('http://localhost/api/weather?lat=999&lon=0'))).status).toBe(400);expect(fetch).not.toHaveBeenCalled()});it('rejects short city query',async()=>{expect((await search(new NextRequest('http://localhost/api/search?q=a'))).status).toBe(400)});it('validates upstream city responses',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>new Response(JSON.stringify({results:[{id:1,name:'Test',latitude:12,longitude:34,country:'Test'}]}))));const r=await search(new NextRequest('http://localhost/api/search?q=Test'));expect(r.status).toBe(200);expect((await r.json()).results[0].name).toBe('Test')});it('returns graceful error for a failed upstream',async()=>{vi.stubGlobal('fetch',vi.fn(async()=>new Response('error',{status:503})));expect((await weather(new NextRequest('http://localhost/api/weather?lat=12&lon=34'))).status).toBe(502)})});
