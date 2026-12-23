@@ -1,4 +1,7 @@
 # SkyCast
+
+**Live website:** [Open SkyCast Project 18](https://skycast-project18.vercel.app)
+
 Created by Mohan.
 A Next.js 15 App Router weather dashboard inspired by the supplied Aurora liquid-glass design. Real illustrative photographs, animated weather layers, and live forecast data. No weather values are hardcoded. The default city and suggested saved city coordinates are fixed, not their weather.
  
