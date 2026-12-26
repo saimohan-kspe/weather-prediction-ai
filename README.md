@@ -3,6 +3,9 @@
 **Live website:** [Open SkyCast Project 18](https://skycast-project18.vercel.app)
 
 Created by Mohan.
+
+**Contributor** · <a href="https://github.com/Bhavagnya-ctrl"><img src="https://github.com/Bhavagnya-ctrl.png?size=64" width="32" height="32" align="middle" alt=""> @Bhavagnya-ctrl</a>
+
 A Next.js 15 App Router weather dashboard inspired by the supplied Aurora liquid-glass design. Real illustrative photographs, animated weather layers, and live forecast data. No weather values are hardcoded. The default city and suggested saved city coordinates are fixed, not their weather.
  
 ## Setup
